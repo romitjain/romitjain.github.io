@@ -35,6 +35,8 @@ def get_json(url, token):
         except urllib.error.HTTPError as e:
             # The API is rate limited; back off and try again
             if e.code != 429 or attempt == RETRIES - 1:
+                body = e.read().decode(errors="replace")[:500]
+                print(f"GoatCounter {e.code} for {url}\n{body}", file=sys.stderr)
                 raise
             time.sleep(int(e.headers.get("Retry-After") or 5))
 
