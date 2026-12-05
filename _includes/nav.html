@@ -1,0 +1,23 @@
+{%- comment -%} The current page is shown as plain text instead of a link {%- endcomment -%}
+{%- assign nav_url = page.url | remove: ".html" -%}
+<nav class="top-nav" aria-label="Site">
+  {%- if nav_url == "/about" -%}
+    <span class="nav-home" aria-current="page">{{ site.title | downcase }}</span>
+  {%- else -%}
+    <a class="nav-home" href="{{ "/about" | relative_url }}" title="About me">{{ site.title | downcase }}</a>
+  {%- endif -%}
+
+  {%- if nav_url == "/" or nav_url == "/index" or nav_url == "/archive" or nav_url == "/popular" -%}
+    <span aria-current="page">writings</span>
+  {%- else -%}
+    <a href="{{ "/" | relative_url }}">writings</a>
+  {%- endif -%}
+
+  {%- if nav_url == "/pow" -%}
+    <span aria-current="page">pow</span>
+  {%- else -%}
+    <a href="{{ "/pow.html" | relative_url }}" title="Proof of work">pow</a>
+  {%- endif -%}
+
+  <button id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">[dark]</button>
+</nav>

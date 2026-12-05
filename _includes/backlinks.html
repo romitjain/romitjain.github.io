@@ -1,0 +1,81 @@
+{%- comment -%}
+  Lists posts that link to the current page, either with a [[wikilink]]
+  (resolved the same way as wikilinks.html) or a regular markdown link.
+{%- endcomment -%}
+
+{%- assign bl_url = page.url -%}
+{%- assign bl_keys = "" | split: "" -%}
+{%- assign bl_key = page.path | split: "/" | last | remove: ".md" | slugify -%}
+{%- assign bl_keys = bl_keys | push: bl_key -%}
+{%- if page.slug -%}
+  {%- assign bl_key = page.slug | slugify -%}
+  {%- assign bl_keys = bl_keys | push: bl_key -%}
+{%- endif -%}
+{%- if page.title -%}
+  {%- assign bl_key = page.title | slugify -%}
+  {%- assign bl_keys = bl_keys | push: bl_key -%}
+{%- endif -%}
+
+{%- comment -%}
+  Regular links count when they point at /x.html, /x or ./x.html (raw markdown
+  or rendered href), or at the source file 2024-01-01-X.md.
+{%- endcomment -%}
+{%- assign bl_stem = bl_url | remove: ".html" | remove_first: "/" -%}
+{%- assign bl_file = page.path | split: "/" | last -%}
+{%- assign bl_needles = "" | split: "" -%}
+{%- assign bl_prefixes = '(/|(./|href="/|href="./' | split: "|" -%}
+{%- assign bl_suffixes = '.html)|.html"|.html#|)|"|#' | split: "|" -%}
+{%- for bl_prefix in bl_prefixes -%}
+  {%- for bl_suffix in bl_suffixes -%}
+    {%- assign bl_needle = bl_prefix | append: bl_stem | append: bl_suffix -%}
+    {%- assign bl_needles = bl_needles | push: bl_needle -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- if bl_file contains ".md" -%}
+  {%- assign bl_needles = bl_needles | push: bl_file -%}
+{%- endif -%}
+
+{%- assign bl_found = "" | split: "" -%}
+{%- for bl_post in site.posts -%}
+  {%- if bl_post.url == bl_url -%}{%- continue -%}{%- endif -%}
+  {%- assign bl_content = bl_post.content -%}
+
+  {%- assign bl_linked = false -%}
+  {%- for bl_needle in bl_needles -%}
+    {%- if bl_content contains bl_needle -%}
+      {%- assign bl_linked = true -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if bl_linked -%}
+    {%- assign bl_found = bl_found | push: bl_post -%}
+    {%- continue -%}
+  {%- endif -%}
+
+  {%- unless bl_content contains "[[" -%}{%- continue -%}{%- endunless -%}
+  {%- assign bl_parts = bl_content | split: "[[" -%}
+  {%- for bl_part in bl_parts offset: 1 -%}
+    {%- unless bl_part contains "]]" -%}{%- continue -%}{%- endunless -%}
+    {%- assign bl_target = bl_part | split: "]]" | first | replace: "\|", "|" | split: "|" | first | split: "#" | first -%}
+    {%- assign bl_target = bl_target | split: "/" | last | remove: ".md" | slugify -%}
+    {%- if bl_keys contains bl_target -%}
+      {%- assign bl_found = bl_found | push: bl_post -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+
+{%- if bl_found.size > 0 -%}
+<hr>
+<section class="backlinks" aria-label="Links to this page">
+  <p>links to this page:</p>
+  <ul>
+    {%- for bl_post in bl_found -%}
+    <li>
+      <span>{{- bl_post.date | date: site.theme_config.date_format -}}</span>
+      <a href="{{ bl_post.url | relative_url }}">{{ bl_post.title | downcase }}</a>
+    </li>
+    {%- endfor -%}
+  </ul>
+</section>
+{%- endif -%}

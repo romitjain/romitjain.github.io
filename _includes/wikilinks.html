@@ -1,0 +1,166 @@
+{%- comment -%}
+  Renders Obsidian-style links in already-converted HTML, using only Liquid
+  so it works on the classic GitHub Pages build (no custom plugins).
+
+    [[Note]]  [[Note|alias]]  [[Note#Heading]]  [[folder/Note]]
+    ![[image.png]]  ![[../assets/images/image.png|400]]
+
+  Notes resolve by filename, slug or title (case/spacing-insensitive).
+  Images resolve by filename against any static file in the site.
+  Text inside <code> / <pre> is left untouched.
+
+  Usage: {% include wikilinks.html content=content %}
+{%- endcomment -%}
+
+{%- assign wl_image_exts = "png,jpg,jpeg,gif,svg,webp,avif,bmp" | split: "," -%}
+{%- assign wl_out = "" -%}
+{%- assign wl_content = include.content -%}
+
+{%- comment -%} Markdown links to post files, e.g. [x](/_posts/2025-06-07-Systems-llm.md) {%- endcomment -%}
+{%- if wl_content contains '.md"' -%}
+  {%- for wl_post in site.posts -%}
+    {%- assign wl_file = wl_post.path | split: "/" | last -%}
+    {%- unless wl_content contains wl_file -%}{%- continue -%}{%- endunless -%}
+    {%- assign wl_href = wl_post.url | relative_url | prepend: 'href="' | append: '"' -%}
+    {%- assign wl_from = 'href="/_posts/' | append: wl_file | append: '"' -%}
+    {%- assign wl_content = wl_content | replace: wl_from, wl_href -%}
+    {%- assign wl_from = 'href="_posts/' | append: wl_file | append: '"' -%}
+    {%- assign wl_content = wl_content | replace: wl_from, wl_href -%}
+    {%- assign wl_from = 'href="./' | append: wl_file | append: '"' -%}
+    {%- assign wl_content = wl_content | replace: wl_from, wl_href -%}
+    {%- assign wl_from = 'href="' | append: wl_file | append: '"' -%}
+    {%- assign wl_content = wl_content | replace: wl_from, wl_href -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- assign wl_code_parts = wl_content | split: "<code" -%}
+
+{%- for wl_code_part in wl_code_parts -%}
+  {%- if forloop.first -%}
+    {%- assign wl_code = "" -%}
+    {%- assign wl_text = wl_code_part -%}
+  {%- elsif wl_code_part contains "</code>" -%}
+    {%- assign wl_code = wl_code_part | split: "</code>" | first -%}
+    {%- assign wl_code = "<code" | append: wl_code | append: "</code>" -%}
+    {%- assign wl_code_len = wl_code | size | minus: 5 -%}
+    {%- assign wl_text = wl_code_part | slice: wl_code_len, wl_code_part.size -%}
+  {%- else -%}
+    {%- assign wl_code = "<code" | append: wl_code_part -%}
+    {%- assign wl_text = "" -%}
+  {%- endif -%}
+  {%- assign wl_out = wl_out | append: wl_code -%}
+
+  {%- unless wl_text contains "[[" -%}
+    {%- assign wl_out = wl_out | append: wl_text -%}
+    {%- continue -%}
+  {%- endunless -%}
+
+  {%- assign wl_parts = wl_text | split: "[[" -%}
+  {%- for wl_part in wl_parts -%}
+    {%- if forloop.first -%}
+      {%- assign wl_pending = wl_part -%}
+      {%- continue -%}
+    {%- endif -%}
+
+    {%- unless wl_part contains "]]" -%}
+      {%- assign wl_out = wl_out | append: wl_pending -%}
+      {%- assign wl_pending = "[[" | append: wl_part -%}
+      {%- continue -%}
+    {%- endunless -%}
+
+    {%- comment -%} A "!" right before "[[" makes it an embed {%- endcomment -%}
+    {%- assign wl_embed = false -%}
+    {%- assign wl_last = wl_pending | slice: -1, 1 -%}
+    {%- if wl_last == "!" -%}
+      {%- assign wl_embed = true -%}
+      {%- assign wl_keep = wl_pending.size | minus: 1 -%}
+      {%- assign wl_pending = wl_pending | slice: 0, wl_keep -%}
+    {%- endif -%}
+    {%- assign wl_out = wl_out | append: wl_pending -%}
+
+    {%- assign wl_inner = wl_part | split: "]]" | first -%}
+    {%- assign wl_inner_len = wl_inner | size | plus: 2 -%}
+    {%- assign wl_pending = wl_part | slice: wl_inner_len, wl_part.size -%}
+
+    {%- comment -%} target|alias, and target#heading {%- endcomment -%}
+    {%- assign wl_inner = wl_inner | replace: "\|", "|" -%}
+    {%- assign wl_target = wl_inner | split: "|" | first | strip -%}
+    {%- assign wl_alias = "" -%}
+    {%- if wl_inner contains "|" -%}
+      {%- assign wl_alias = wl_inner | split: "|" | last | strip -%}
+    {%- endif -%}
+    {%- assign wl_heading = "" -%}
+    {%- if wl_target contains "#" -%}
+      {%- assign wl_heading = wl_target | split: "#" | last | strip -%}
+      {%- assign wl_target = wl_target | split: "#" | first | strip -%}
+    {%- endif -%}
+    {%- assign wl_name = wl_target | split: "/" | last | remove: ".md" -%}
+    {%- assign wl_ext = wl_name | split: "." | last | downcase -%}
+
+    {%- if wl_embed and wl_image_exts contains wl_ext -%}
+      {%- assign wl_src = nil -%}
+      {%- for wl_file in site.static_files -%}
+        {%- if wl_file.name == wl_name -%}
+          {%- assign wl_src = wl_file.path | relative_url -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if wl_src -%}
+        {%- assign wl_width = "" -%}
+        {%- assign wl_alias_num = wl_alias | plus: 0 -%}
+        {%- if wl_alias_num > 0 -%}
+          {%- assign wl_width = ' width="' | append: wl_alias_num | append: '"' -%}
+          {%- assign wl_alias = "" -%}
+        {%- endif -%}
+        {%- assign wl_out = wl_out | append: '<img class="wikilink-embed" src="' | append: wl_src | append: '" alt="' | append: wl_alias | append: '"' | append: wl_width | append: ' loading="lazy">' -%}
+      {%- else -%}
+        {%- assign wl_out = wl_out | append: '<span class="wikilink-missing" title="Image not found">' | append: wl_name | append: '</span>' -%}
+      {%- endif -%}
+      {%- continue -%}
+    {%- endif -%}
+
+    {%- assign wl_key = wl_name | slugify -%}
+    {%- assign wl_url = nil -%}
+    {%- for wl_post in site.posts -%}
+      {%- assign wl_base = wl_post.path | split: "/" | last | remove: ".md" | slugify -%}
+      {%- assign wl_slug = wl_post.slug | slugify -%}
+      {%- assign wl_title = wl_post.title | slugify -%}
+      {%- if wl_key == wl_base or wl_key == wl_slug or wl_key == wl_title -%}
+        {%- assign wl_url = wl_post.url | relative_url -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- unless wl_url -%}
+      {%- for wl_page in site.pages -%}
+        {%- unless wl_page.title -%}{%- continue -%}{%- endunless -%}
+        {%- assign wl_base = wl_page.path | split: "/" | last | split: "." | first | slugify -%}
+        {%- assign wl_title = wl_page.title | slugify -%}
+        {%- if wl_key == wl_base or wl_key == wl_title -%}
+          {%- assign wl_url = wl_page.url | relative_url -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endunless -%}
+
+    {%- if wl_alias != "" -%}
+      {%- assign wl_label = wl_alias -%}
+    {%- elsif wl_heading != "" -%}
+      {%- assign wl_label = wl_name | append: " › " | append: wl_heading -%}
+    {%- else -%}
+      {%- assign wl_label = wl_name -%}
+    {%- endif -%}
+
+    {%- if wl_url -%}
+      {%- if wl_heading != "" -%}
+        {%- assign wl_anchor = wl_heading | slugify -%}
+        {%- assign wl_url = wl_url | append: "#" | append: wl_anchor -%}
+      {%- endif -%}
+      {%- assign wl_out = wl_out | append: '<a class="wikilink" href="' | append: wl_url | append: '">' | append: wl_label | append: '</a>' -%}
+    {%- else -%}
+      {%- assign wl_out = wl_out | append: '<span class="wikilink-missing" title="Note not published">' | append: wl_label | append: '</span>' -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign wl_out = wl_out | append: wl_pending -%}
+{%- endfor -%}
+
+{{- wl_out -}}

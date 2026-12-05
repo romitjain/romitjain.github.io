@@ -1,0 +1,14 @@
+---
+layout: default
+---
+{%- comment -%} Everything after <!--more--> is folded under "show more" {%- endcomment -%}
+{%- assign about_parts = content | split: "<!--more-->" -%}
+
+{{ about_parts[0] }}
+
+{%- if about_parts.size > 1 -%}
+<details class="show-more">
+  <summary></summary>
+  {{ about_parts[1] }}
+</details>
+{%- endif -%}
