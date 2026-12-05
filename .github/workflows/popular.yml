@@ -7,6 +7,8 @@ on:
   schedule:
     - cron: "0 4 * * 1" # Mondays, 04:00 UTC
   workflow_dispatch:
+  push: # TEMP: test run on the PR branch, remove before merge
+    branches: [redesign]
 
 permissions:
   contents: write
