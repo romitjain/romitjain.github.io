@@ -2,8 +2,30 @@
 layout: default
 ---
 
-{%-include back_link.html-%}
+<h1>{{ page.heading | default: page.title }}</h1>
 
-<h1>{{ page.title }}</h1>
+{%- assign has_views = false -%}
+{%- if site.data.popular and site.data.popular.size > 0 -%}
+  {%- assign has_views = true -%}
+{%- endif -%}
 
-{%-include post_list.html category=page.which_category-%}
+<p class="sort"><a href="{{ "/category.html" | relative_url }}">by category</a></p>
+
+{%- if page.sort == "popular" -%}
+  {%- comment -%} /popular.html: every post, most viewed first {%- endcomment -%}
+  {%-include popular_list.html-%}
+{%- elsif has_views -%}
+  <div class="columns">
+    <section>
+      <h2>recent</h2>
+      {%-include post_list.html category=page.which_category-%}
+    </section>
+    <section>
+      <h2>popular</h2>
+      {%-include popular_list.html limit=10 compact=true-%}
+      <p><a href="{{ "/popular.html" | relative_url }}">all by views..</a></p>
+    </section>
+  </div>
+{%- else -%}
+  {%-include post_list.html category=page.which_category-%}
+{%- endif -%}

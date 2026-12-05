@@ -1,3 +1,5 @@
 ---
-layout: home
+layout: archive
+title: Romit
+heading: writings
 ---

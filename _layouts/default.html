@@ -10,10 +10,9 @@
     })();
   </script>
   <body a="{{ site.theme_config.appearance | default: "auto" }}">
-    <button id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">[dark]</button>
-
     <main class="page-content" aria-label="Content">
       <div class="w">
+        {%- include nav.html -%}
         {{ content }}
       </div>
     </main>

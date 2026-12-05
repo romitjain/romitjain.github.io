@@ -1,5 +1,5 @@
 ---
-layout: post
+layout: about
 title: About me
 date: 2024-06-01
 permalink: /about
@@ -19,6 +19,8 @@ Hello! I am Romit. I love building data-driven tools and products. I have `(Curr
     - Built a highly fault-tolerant, scalable central store for pre-training datasets using WebDatasets.
     - Worked with TensorRT LLM, vLLM, WebDatasets, and K8s.
 
+<!--more-->
+
 - AI engineer at [Meraki Labs](https://www.merakilabs.com/), [December 2023-January 2025]
     - Pre-trained [small audio language models](https://huggingface.co/11mlabs/indri-0.1-124m-tts). This model aligned audio and text tokens into the same space, enabling TTS, ASR, and text-to-voice continuation from a single model.
     - Spent time understanding the [audio domain](https://pypi.org/project/audiotoken/) and [how its modeling works](https://www.indrivoice.ai/blog/2024-11-19-audio-modelling).
@@ -37,13 +39,6 @@ Hello! I am Romit. I love building data-driven tools and products. I have `(Curr
     - Worked with SQL, Redshift, Looker, DBT, and PowerBI.
 
 - I was on the team that built the project [Panoptic](https://panoptic.in).
-
-## Places where I have talked about my work experience
-
-- Gave a talk on efficient inferencing at [AI Inference Meetup with NVIDIA](https://www.meetup.com/futureofdata-bangalore/events/306677681/).
-- Gave a demo on audio language models at [AI Tinkerers Bengaluru](https://bengaluru.aitinkerers.org/talks/rsvp_2eKJ-4Lkk5E) chapter.
-- Gave a workshop at [Fifth Elephant conference](http://has.gy/dQUb) on writing efficient Triton GPU Kernels.
-- Speaker at [2022 AWS ML Fridays series](https://pages.awscloud.com/ml-fridays-reg-2022.html) for fraud detection using Amazon SageMaker.
 
 ## A bit about what I love doing
 

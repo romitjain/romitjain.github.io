@@ -2,8 +2,6 @@
 layout: default
 ---
 
-{%-include back_link.html-%}
-
 <article>
   <p class="post-meta">
     <time datetime="{{ page.date }}">{{ page.date | date: site.theme_config.date_format }}</time>
@@ -19,5 +17,7 @@ layout: default
     <nav id="toc-container" aria-label="Table of contents"></nav>
   {%- endunless -%}
 
-  {{ content }}
+  {% include wikilinks.html content=content %}
 </article>
+
+{%- include backlinks.html -%}
