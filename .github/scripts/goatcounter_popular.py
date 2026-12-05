@@ -33,12 +33,14 @@ def get_json(url, token):
             with urllib.request.urlopen(req, timeout=60) as resp:
                 return json.load(resp)
         except urllib.error.HTTPError as e:
-            # The API is rate limited; back off and try again
-            if e.code != 429 or attempt == RETRIES - 1:
+            # Rate limits (429), server errors and the occasional spurious 404
+            # from GoatCounter are transient; back off and try again
+            transient = e.code in (404, 429) or e.code >= 500
+            if not transient or attempt == RETRIES - 1:
                 body = e.read().decode(errors="replace")[:500]
                 print(f"GoatCounter {e.code} for {url}\n{body}", file=sys.stderr)
                 raise
-            time.sleep(int(e.headers.get("Retry-After") or 5))
+            time.sleep(int(e.headers.get("Retry-After") or 5 * (attempt + 1)))
 
 
 def fetch_hits(base_url, token):
